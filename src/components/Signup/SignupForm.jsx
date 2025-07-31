@@ -1,196 +1,183 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import LoginIcon from "../../assets/LoginIcon.png";
+import SearchIcon from "../../assets/SearchIcon.png";
+import textalignJustifycenter from "../../assets/textalign-justifycenter.png";
 
-const SignUpForm = () => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phoneNum, setPhoneNum] = useState("");
-  const [site, setSite] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+const SignupForm = () => {
+  const [formData, setFormData] = useState({
+    userType: "화주",
+    name: "",
+    email: "",
+    contact: "",
+    company: "",
+  });
 
-  const [isNicknameChecked, setIsNicknameChecked] = useState(false);
-  const [isEmailChecked, setIsEmailChecked] = useState(false);
-  const [nicknameValid, setNicknameValid] = useState(false);
-  const [isEmailValid, setIsEmailValid] = useState(false); // 이메일 형식 유효성 상태
-  const [nicknameError, setNicknameError] = useState("");
-  const [emailError, setEmailError] = useState("");
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
 
-  const navi = useNavigate();
+  const handleUserTypeChange = (type) => {
+    setFormData((prev) => ({
+      ...prev,
+      userType: type,
+    }));
+  };
 
-  const handleSignUp = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    setErrorMessage("");
-
-    if (!isNicknameChecked) {
-      setErrorMessage("닉네임 중복 체크를 해주세요.");
-      setIsLoading(false);
-      return;
-    }
-    if (!isEmailChecked) {
-      setErrorMessage("이메일 중복 체크를 해주세요.");
-      setIsLoading(false);
-      return;
-    }
-    try {
-      await getJoin(name, email, phoneNum, site);
-      navi("/login");
-    } catch (err) {
-      //console.error("Signup failed", err);
-      setErrorMessage("회원가입에 실패했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleUsernameCheck = async () => {
-    if (!name.trim()) {
-      setNicknameError("");
-      return;
-    }
-    try {
-      const isNicknameAvailable = await getCheck("username", name);
-      setIsNicknameChecked(isNicknameAvailable);
-      setNicknameError(isNicknameAvailable ? "사용 가능한 닉네임입니다." : "이미 사용 중인 닉네임입니다.");
-    } catch (err) {
-      //console.error("Nickname check failed", err);
-      setNicknameError("닉네임 중복 체크에 실패했습니다.");
-    }
-  };
-
-  const handleNameChange = (e) => {
-    const name = e.target.value;
-    setName(name);
-    // 이메일 형식 검증
-    if (name.length > 0) {
-      setNicknameValid(true);
-    } else {
-      setNicknameValid(false);
-    }
-    setNicknameError("");
-  };
-
-  const handleEmailChange = (e) => {
-    const email = e.target.value;
-    setEmail(email);
-
-    // 이메일 형식 검증
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    setIsEmailValid(emailPattern.test(email));
-    setIsEmailChecked(false); // 이메일 중복 체크 초기화
-    setEmailError("");
-  };
-
-  const handleEmailCheck = async () => {
-    if (!email.trim() || !isEmailValid) {
-      setEmailError("올바른 이메일 형식을 입력해주세요.");
-      return;
-    }
-    try {
-      const isEmailAvailable = await getCheck("email", email);
-      setIsEmailChecked(isEmailAvailable);
-      setEmailError(isEmailAvailable ? "사용 가능한 이메일입니다." : "이미 사용 중인 이메일입니다.");
-    } catch (err) {
-      //console.error("Email check failed", err);
-      setEmailError("이메일 중복 체크에 실패했습니다.");
-    }
+    console.log("Form submitted:", formData);
   };
 
   return (
-    <div className="flex justify-center items-center h-screen bg-gray-100">
-      <div className="bg-gray-300 p-10 rounded-lg shadow-md w-96 text-center">
-        <img src="/assets/Grosaas_logo.png" alt="Logo" className="w-12 h-12 mb-5 mx-auto" />
-        <h2 className="mb-5 font-semibold">
-          <span className="text-indigo-600">GroSaaS</span> Dashboard
-        </h2>
-        <p className="mb-5 text-sm text-gray-600">
-          Create your GroSaaS account
-          <br />
-          to get started!
-        </p>
-        <form onSubmit={handleSignUp} className="flex flex-col">
-          <div className={`flex items-center ${!nicknameError ? "mb-4" : ""}`}>
-            <input
-              type="text"
-              placeholder="아이디"
-              value={name}
-              onChange={handleNameChange}
-              className="flex-1 p-2 border border-gray-300 rounded-md mr-2"
-            />
-            <button
-              type="button"
-              onClick={handleUsernameCheck}
-              className={`w-20 h-10 ${nicknameValid ? "bg-indigo-600 hover:bg-indigo-700" : "bg-gray-400 cursor-not-allowed"} text-white text-xs rounded-md flex items-center justify-center`}
-              disabled={!nicknameValid}
-            >
-              중복 확인
-            </button>
-          </div>
-          <div className="text-sm">
-            <p className={`text-${isNicknameChecked ? "blue" : "red"}-500`}>{nicknameError}</p>
-          </div>
-          <div className={`flex items-center ${!emailError ? "mb-4" : ""}`}>
-            <input
-              type="email"
-              placeholder="이메일 주소"
-              value={email}
-              onChange={handleEmailChange} // 이메일 변경 핸들러
-              className="flex-1 p-2 border border-gray-300 rounded-md mr-2"
-              required
-            />
-            <button
-              type="button"
-              onClick={handleEmailCheck}
-              className={`w-20 h-10 ${isEmailValid ? "bg-indigo-600 hover:bg-indigo-700" : "bg-gray-400 cursor-not-allowed"} text-white text-xs rounded-md flex items-center justify-center`}
-              disabled={!isEmailValid} // 이메일 형식이 유효하지 않으면 버튼 비활성화
-            >
-              중복 확인
-            </button>
-          </div>
-          <div className="text-sm">
-            <p className={`text-${isEmailChecked ? "blue" : "red"}-500`}>{emailError}</p>
-          </div>
-          <input
-            type="tel"
-            placeholder="전화번호"
-            value={phoneNum}
-            onChange={(e) => setPhoneNum(e.target.value)}
-            className="p-2 mb-4 border border-gray-300 rounded-md"
+    <div className="bg-neutral-100 flex flex-row justify-center w-full">
+      <div className="bg-variable-collection overflow-hidden w-[1512px] h-[982px] relative">
+        <header className="absolute w-[1424px] h-[54px] top-[30px] left-11">
+          <img src={SearchIcon} alt="돋보기 아이콘" className="!absolute !w-10 !h-10 !top-[3px] !left-[1232px]" />
+          <img
+            className="absolute w-10 h-10 top-[3px] left-[1384px]"
+            alt="Menu"
+            src={textalignJustifycenter}
           />
-          <input
-            type="site"
-            placeholder="사이트"
-            value={site}
-            onChange={(e) => setSite(e.target.value)}
-            className="p-2 mb-4 border border-gray-300 rounded-md"
+          <div className="absolute w-[234px] h-[54px] top-0 left-0 bg-[url(/x.png)] bg-cover bg-[50%_50%]" />
+          <img src={LoginIcon} alt="로그인 아이콘" className="absolute w-10 h-10 top-[3px] left-[1308px]"
           />
-          <button
-            type="submit"
-            disabled={
-              !name || !email || !phoneNum || !site || !isNicknameChecked || !isEmailChecked || !isEmailValid || isLoading
-            }
-            className={`w-30 h-20 p-2 rounded-md text-3xl text-white ${
-              !name || !email || !phoneNum || !site || !isNicknameChecked || !isEmailChecked || !isEmailValid || isLoading
-                ? "bg-indigo-300 cursor-not-allowed"
-                : "bg-indigo-500 hover:bg-indigo-700 cursor-pointer"
-            }`}
-          >
-            {isLoading ? <LoadingSpinner /> : "Sign up!"}
-          </button>
-          {errorMessage && (
-            <p className="text-red-500 mt-4">{errorMessage}</p>
-          )}
-          <p className="text-center text-sm text-gray-500 mt-4">
-            이미 계정이 있으신가요?{" "}
-            <Link to="/login" className="text-blue-500">
-              로그인
-            </Link>
-          </p>
-        </form>
+        </header>
+
+        <main className="absolute w-[1389px] h-[1093px] top-[119px] left-[61px] bg-white rounded-[20px] shadow-[4px_4px_30px_#00000040]">
+          <h1 className="top-[30px] left-[41px] text-black text-3xl absolute font-extrabold whitespace-nowrap">
+            회원 가입
+          </h1>
+
+          <form onSubmit={handleSubmit}>
+            {/* 선 */}
+            <div className="absolute top-[92px] left-[42px] w-[1310px] h-px bg-[#9D9D9D]" />
+            <div className="absolute top-[211px] left-[42px] w-[1310px] h-px bg-[#9D9D9D]" />
+            <div className="absolute top-[331px] left-[42px] w-[1310px] h-px bg-[#9D9D9D]" />
+            <div className="absolute top-[451px] left-[42px] w-[1310px] h-px bg-[#9D9D9D]" />
+            <div className="absolute top-[571px] left-[42px] w-[1310px] h-px bg-[#9D9D9D]" />
+            <div className="absolute top-[691px] left-[42px] w-[1310px] h-px bg-[#9D9D9D]" />
+
+            {/* 사용자 유형 */}
+            <fieldset className="absolute w-[97px] h-6 top-[139px] left-[42px]">
+              <legend className="text-[#9d9d9d] text-xl font-extrabold whitespace-nowrap">
+                사용자 유형
+              </legend>
+            </fieldset>
+
+            {/* 사용자 유형 선택 */}
+            <div className="top-[139px] left-[318px] text-black text-xl absolute font-extrabold whitespace-nowrap">
+              <label className="flex items-center cursor-pointer">
+                <input
+                  type="radio"
+                  name="userType"
+                  value="화주"
+                  checked={formData.userType === "화주"}
+                  onChange={(e) => handleUserTypeChange(e.target.value)}
+                  className="sr-only"
+                />
+                <span className="mr-2">화주</span>
+              </label>
+            </div>
+
+            <div
+              className={`left-[289px] absolute w-[17px] h-[17px] top-36 rounded-full ${
+                formData.userType === "화주" ? "bg-main-2" : "bg-variable-collection"
+              }`}
+            />
+
+            <div className="top-[139px] left-[521px] text-black text-xl absolute font-extrabold whitespace-nowrap">
+              <label className="flex items-center cursor-pointer">
+                <input
+                  type="radio"
+                  name="userType"
+                  value="포워더"
+                  checked={formData.userType === "포워더"}
+                  onChange={(e) => handleUserTypeChange(e.target.value)}
+                  className="sr-only"
+                />
+                <span className="mr-2">포워더</span>
+              </label>
+            </div>
+
+            <div
+              className={`left-[492px] absolute w-[17px] h-[17px] top-36 rounded-full ${
+                formData.userType === "포워더" ? "bg-main-2" : "bg-variable-collection"
+              }`}
+            />
+
+            {/* 이름 */}
+            <label className="top-[259px] left-[72px] text-[#9d9d9d] text-xl absolute font-extrabold whitespace-nowrap">
+              이름
+            </label>
+            <div className="top-[243px] absolute w-[391px] h-[58px] left-[266px] bg-white rounded-[10px] border border-solid border-main-2">
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => handleInputChange("name", e.target.value)}
+                className="absolute top-4 left-4 right-4 font-basic text-black bg-transparent outline-none"
+                aria-label="이름"
+              />
+            </div>
+
+            {/* 이메일 */}
+            <label className="top-[379px] left-[63px] text-[#9d9d9d] text-xl absolute font-extrabold whitespace-nowrap">
+              이메일
+            </label>
+            <div className="top-[363px] absolute w-[391px] h-[58px] left-[266px] bg-white rounded-[10px] border border-solid border-main-2">
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange("email", e.target.value)}
+                className="absolute top-4 left-4 right-4 font-basic text-black bg-transparent outline-none"
+                aria-label="이메일"
+              />
+            </div>
+
+            {/* 연락처 */}
+            <label className="top-[499px] left-[63px] text-[#9d9d9d] text-xl absolute font-extrabold whitespace-nowrap">
+              연락처
+            </label>
+            <div className="top-[483px] absolute w-[391px] h-[58px] left-[266px] bg-white rounded-[10px] border border-solid border-main-2">
+              <input
+                type="tel"
+                value={formData.contact}
+                onChange={(e) => handleInputChange("contact", e.target.value)}
+                className="absolute top-4 left-4 right-4 font-basic text-black bg-transparent outline-none"
+                aria-label="연락처"
+              />
+            </div>
+
+            {/* 회사명 */}
+            <label className="top-[619px] left-[63px] text-[#9d9d9d] text-xl absolute font-extrabold whitespace-nowrap">
+              회사명
+            </label>
+            <div className="top-[603px] absolute w-[391px] h-[58px] left-[266px] bg-white rounded-[10px] border border-solid border-main-2">
+              <input
+                type="text"
+                value={formData.company}
+                onChange={(e) => handleInputChange("company", e.target.value)}
+                className="absolute top-4 left-4 right-4 font-basic text-black bg-transparent outline-none"
+                aria-label="회사명"
+              />
+            </div>
+
+            {/* 제출 버튼 */}
+            <button
+              type="submit"
+              className="all-[unset] box-border absolute w-[207px] h-[79px] top-[745px] left-[1124px] bg-main-2 rounded-[20px] cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              <span className="all-[unset] box-border absolute top-5 left-12 font-extrabold text-white text-3xl text-center whitespace-nowrap">
+                회원가입
+              </span>
+            </button>
+          </form>
+        </main>
       </div>
     </div>
   );
 };
 
-export default SignUpForm;
+export default SignupForm;
